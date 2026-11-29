@@ -1,0 +1,12 @@
+# Optional template sensors for the dashboard header counters.
+# Add under `template:` in configuration.yaml.
+template:
+  - sensor:
+      - name: People home
+        unique_id: people_home
+        state: "{{ states.person | selectattr('state', 'eq', 'home') | list | count }}"
+        icon: mdi:account-group
+      - name: Lights on
+        unique_id: lights_on
+        state: "{{ states.light | selectattr('state', 'eq', 'on') | list | count }}"
+        icon: mdi:lightbulb-group

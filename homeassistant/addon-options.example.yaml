@@ -1,0 +1,30 @@
+# Options for the "Kindle Screensaver" add-on
+# (repository: https://github.com/sibbl/hass-lovelace-kindle-screensaver).
+# Landscape on a PW1 (1024x758 panel held sideways): the add-on swaps width/height
+# when ROTATION is 90, so give it 758x1024.
+HA_BASE_URL: http://homeassistant:8123
+HA_SCREENSHOT_URL: /kindle-dash/kindle?kiosk
+HA_ACCESS_TOKEN: "<long-lived access token>"
+LANGUAGE: en
+CRON_JOB: "*/5 * * * *"
+RENDERING_TIMEOUT: 60000
+RENDERING_DELAY: 4000
+RENDERING_SCREEN_WIDTH: 758
+RENDERING_SCREEN_HEIGHT: 1024
+ROTATION: 90          # 270 if the image is upside down
+SCALING: 1.42
+GRAYSCALE_DEPTH: 8
+IMAGE_FORMAT: png
+COLOR_MODE: GrayScale
+REMOVE_GAMMA: true
+PREFERS_COLOR_SCHEME: light
+# Leave empty! The Kindle posts its battery itself. If set, the add-on re-posts
+# the last known value on its own schedule and the offline alert never fires.
+HA_BATTERY_WEBHOOK: ""
+ADDITIONAL_ENV_VARS:
+  - name: WHITE_LEVEL
+    value: "85%"
+  - name: BLACK_LEVEL
+    value: "15%"
+  - name: HA_THEME
+    value: eink

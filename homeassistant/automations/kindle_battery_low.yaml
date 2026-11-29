@@ -1,0 +1,32 @@
+# Phone notification when the Kindle needs charging (<20%, critical <10%).
+# Replace notify.mobile_app_your_phone with your own notify service.
+- id: kindle_battery_low
+  alias: "Kindle: battery low"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: input_number.kindle_battery_level
+      below: 20
+      for: {minutes: 5}
+      id: low
+    - trigger: numeric_state
+      entity_id: input_number.kindle_battery_level
+      below: 10
+      for: {minutes: 5}
+      id: critical
+  conditions:
+    - condition: state
+      entity_id: input_boolean.kindle_battery_charging
+      state: "off"
+    - condition: numeric_state
+      entity_id: input_number.kindle_battery_level
+      above: 0
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "{{ '🪫 Kindle almost empty' if trigger.id == 'critical' else '🔋 Charge the Kindle' }}"
+        message: "Kindle battery at {{ states('input_number.kindle_battery_level') | int }}%."
+        data:
+          tag: kindle-battery
+          push:
+            interruption-level: "{{ 'time-sensitive' if trigger.id == 'critical' else 'active' }}"

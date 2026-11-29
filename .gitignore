@@ -1,0 +1,11 @@
+.ha_token
+*.token
+secrets.yaml
+dashboard.yaml
+*.png.tmp
+log.txt
+loop.pid
+autostart
+nosuspend
+refresh.now
+.DS_Store

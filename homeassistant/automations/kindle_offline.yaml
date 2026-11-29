@@ -1,0 +1,52 @@
+# Notifies when the Kindle hasn't checked in for 30 minutes, and clears the
+# notification when it comes back. Silent during night mode (23:00–07:30);
+# a 07:30 check catches a Kindle that died overnight.
+# Adjust the times if you change NIGHT_START / NIGHT_END on the Kindle.
+- id: kindle_offline
+  alias: "Kindle: offline"
+  mode: single
+  triggers:
+    - trigger: template
+      id: offline
+      value_template: &stale >-
+        {{ states('input_datetime.kindle_last_seen') not in ['unknown','unavailable']
+           and (now() - (states('input_datetime.kindle_last_seen') | as_datetime | as_local)).total_seconds() > 1800 }}
+    - trigger: time
+      at: "07:30:00"
+      id: offline
+    - trigger: state
+      entity_id: input_datetime.kindle_last_seen
+      id: seen
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: offline
+            - condition: template
+              value_template: *stale
+            - condition: time
+              after: "07:30:00"
+              before: "23:00:00"
+          sequence:
+            - action: notify.mobile_app_your_phone
+              data:
+                title: "📵 Kindle offline"
+                message: >-
+                  No contact for over 30 minutes (last seen
+                  {{ as_timestamp(states('input_datetime.kindle_last_seen') | as_datetime | as_local) | timestamp_custom('%H:%M') }},
+                  battery {{ states('input_number.kindle_battery_level') | int }}%).
+                data:
+                  tag: kindle-offline
+        - conditions:
+            - condition: trigger
+              id: seen
+            - condition: template
+              value_template: >-
+                {{ trigger.from_state is not none and trigger.from_state.state not in ['unknown','unavailable']
+                   and (as_timestamp(trigger.to_state.state) - as_timestamp(trigger.from_state.state)) > 1800 }}
+          sequence:
+            - action: notify.mobile_app_your_phone
+              data:
+                message: clear_notification
+                data:
+                  tag: kindle-offline

@@ -1,0 +1,24 @@
+# Receives {"batteryLevel": N, "isCharging": true|false} from the Kindle loop
+# after every successful refresh, and stamps "last seen".
+- id: kindle_battery_webhook
+  alias: "Kindle: battery webhook"
+  mode: queued
+  triggers:
+    - trigger: webhook
+      webhook_id: set_kindle_battery_level
+      allowed_methods: [POST, PUT, GET]
+      local_only: true
+  actions:
+    - action: input_number.set_value
+      target: {entity_id: input_number.kindle_battery_level}
+      data:
+        value: "{{ (trigger.json.batteryLevel if trigger.json is defined and trigger.json else trigger.query.batteryLevel) | int(0) }}"
+    - action: >-
+        {{ 'input_boolean.turn_on'
+           if ((trigger.json.isCharging if trigger.json is defined and trigger.json else trigger.query.isCharging) | string | lower) in ['true','1']
+           else 'input_boolean.turn_off' }}
+      target: {entity_id: input_boolean.kindle_battery_charging}
+    - action: input_datetime.set_datetime
+      target: {entity_id: input_datetime.kindle_last_seen}
+      data:
+        timestamp: "{{ now().timestamp() }}"

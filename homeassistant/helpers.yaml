@@ -1,0 +1,21 @@
+# Helpers used by the automations. Add to configuration.yaml
+# (or create the same helpers from Settings → Devices & services → Helpers).
+input_number:
+  kindle_battery_level:
+    name: Kindle battery level
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    icon: mdi:battery
+
+input_boolean:
+  kindle_battery_charging:
+    name: Kindle charging
+    icon: mdi:battery-charging
+
+input_datetime:
+  kindle_last_seen:
+    name: Kindle last seen
+    has_date: true
+    has_time: true
