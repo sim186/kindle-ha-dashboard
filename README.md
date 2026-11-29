@@ -4,6 +4,8 @@ Turn an old jailbroken Kindle into a low-power, always-on **Home Assistant e-ink
 wall display**. Built and tested on a **Kindle Paperwhite 1** (2012) on firmware
 5.6.1.1, but the Kindle side works on most jailbroken Kindles that have KUAL.
 
+![Kindle Paperwhite showing the Home Assistant dashboard](docs/images/kindle-dashboard.jpg)
+
 ```
 ┌──────────── Home Assistant ────────────┐          ┌─────── Kindle ───────┐
 │ Lovelace dashboard (eink theme, kiosk) │          │ hadash KUAL extension│
