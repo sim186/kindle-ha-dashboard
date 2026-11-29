@@ -61,6 +61,8 @@ wall display**. Built and tested on a **Kindle Paperwhite 1** (2012) on firmware
 5. **Automations**: add the files in
    [`homeassistant/automations/`](homeassistant/automations/) and replace
    `notify.mobile_app_your_phone` with your phone's notify service.
+   Bonus: [`extras/device_battery_check.yaml`](homeassistant/automations/extras/device_battery_check.yaml)
+   sends a daily report of other battery devices that are low or not responding.
 
 ### Kindle
 

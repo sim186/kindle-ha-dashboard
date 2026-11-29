@@ -1,0 +1,39 @@
+# Bonus, not Kindle-specific: daily report of battery-powered devices that
+# need attention. Lists every `device_class: battery` sensor that is
+#   - below 15%, or
+#   - unavailable/unknown for more than 24 h (usually a dead battery).
+# Silent when there is nothing to report. Phones/tablets/Kindle are excluded
+# by entity_id (edit the `exclude` regex).
+# Note: HA resets last_changed on restart, so a dead device shows up 24 h
+# after the last restart at the earliest.
+- id: device_battery_check
+  alias: "Devices: low or dead batteries"
+  mode: single
+  variables:
+    exclude: "iphone|ipad|kindle"
+    report: >-
+      {%- set ns = namespace(low=[], dead=[]) -%}
+      {%- for s in states.sensor if s.attributes.device_class == 'battery' and not (s.entity_id is search(exclude)) -%}
+      {%- set name = s.name | regex_replace('(?i)\\s*(battery level|low battery|battery)$', '') -%}
+      {%- if s.state | is_number and s.state | float < 15 -%}
+      {%- set ns.low = ns.low + [name ~ ' (' ~ s.state | int ~ '%)'] -%}
+      {%- elif s.state in ['unavailable', 'unknown'] and (now() - s.last_changed).total_seconds() > 86400 -%}
+      {%- set ns.dead = ns.dead + [name ~ ' (since ' ~ s.last_changed | as_local | as_timestamp | timestamp_custom('%d/%m') ~ ')'] -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ {'low': ns.low, 'dead': ns.dead} | to_json }}
+  triggers:
+    - trigger: time
+      at: "10:00:00"
+  conditions:
+    - condition: template
+      value_template: "{{ (report.low | count) + (report.dead | count) > 0 }}"
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "🔋 Devices to check"
+        message: >-
+          {% if report.low %}Low battery: {{ report.low | join(', ') }}.{% endif %}
+          {% if report.dead %}Not responding: {{ report.dead | join(', ') }}.{% endif %}
+        data:
+          tag: device-batteries
