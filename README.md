@@ -90,6 +90,7 @@ Enable/Disable autostart.
 | `NIGHT_START` / `NIGHT_END` | `23` / `7` | Night hours: WiFi off, no refresh. Empty `NIGHT_START` disables it |
 | `SUSPEND` | `1` | Deep sleep between refreshes |
 | `AWAKE_GRACE` | `20` | Seconds to stay awake after each refresh |
+| `REBOOT_AFTER` | `6` | After 2 failed fetches the WiFi radio is cycled; after N the Kindle reboots (max once per 6 h). `0` = never reboot |
 | `FRONTLIGHT` | `0` | Front light level 0–24 |
 | `TZ` | Central Europe | POSIX timezone string (the Kindle's own TZ is often wrong) |
 

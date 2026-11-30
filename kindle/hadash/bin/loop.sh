@@ -36,6 +36,11 @@ deep_sleep() {
 		sleep $(( $1 - el ))
 	fi
 }
+# true if we rebooted for recovery in the last 6 h (avoids reboot loops when HA is down)
+rebooted_recently() {
+	last=$(cat $DIR/reboot.last 2>/dev/null)
+	[ -n "$last" ] && [ $(( $(date +%s) - last )) -lt 21600 ]
+}
 secs_to_night_end() {
 	set -- $(date '+%H %M %S')
 	now=$(( ${1#0}*3600 + ${2#0}*60 + ${3#0} ))
@@ -78,10 +83,20 @@ while true; do
 		eips -f -g $IMG
 	else
 		fails=$((fails+1))
-		log "fetch failed ($fails)"
+		log "fetch failed ($fails) wifi=$(lipc-get-prop com.lab126.wifid cmState 2>/dev/null)"
 		eips 1 62 "  HA offline $(date '+%H:%M') - retry  "
-		# WiFi may have dropped: nudge it
-		[ $fails -ge 3 ] && lipc-set-prop com.lab126.cmd wirelessEnable 1
+		# WiFi can come back wedged after night mode (it also blocks suspend).
+		# Escalate: cycle the radio, then reboot (autostart brings us back).
+		if [ "${REBOOT_AFTER:-0}" -gt 0 ] && [ $fails -ge $REBOOT_AFTER ] && ! rebooted_recently; then
+			log "still failing, rebooting"
+			date +%s > $DIR/reboot.last; sync
+			reboot; sleep 120
+		elif [ $fails -ge 2 ]; then
+			log "wifi cycle"
+			lipc-set-prop com.lab126.cmd wirelessEnable 0; sleep 5
+			lipc-set-prop com.lab126.cmd wirelessEnable 1
+			wait_wifi
+		fi
 	fi
 	# sleep in small steps so "Refresh now" works
 	i=0
